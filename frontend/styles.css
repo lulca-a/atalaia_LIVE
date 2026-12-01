@@ -277,6 +277,12 @@ select {
   border-top: 1px solid var(--line);
 }
 
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .legend,
 .legend span {
   display: flex;
@@ -330,6 +336,28 @@ select {
   font-size: 16px;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.download-button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid rgba(103, 230, 155, 0.3);
+  border-radius: 6px;
+  background: #14221a;
+  color: #b8efca;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.download-button:hover {
+  border-color: rgba(103, 230, 155, 0.6);
+  background: #1b3023;
+}
+
+.download-button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
 }
 
 .nav-button:hover:not(:disabled) {
@@ -457,6 +485,11 @@ select {
     flex-direction: column;
     gap: 12px;
     padding: 10px 15px;
+  }
+
+  .footer-actions {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .legend {

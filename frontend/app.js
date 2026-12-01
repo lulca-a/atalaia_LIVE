@@ -25,6 +25,8 @@ const daysList = document.querySelector("#days");
 const slideCount = document.querySelector("#slide-count");
 const previousButton = document.querySelector("#previous");
 const nextButton = document.querySelector("#next");
+const downloadReportButton = document.querySelector("#download-report");
+const LONG_GAP_MINUTES = 60;
 
 let availableMonths = [];
 let radars = [];
@@ -84,7 +86,7 @@ function appendGap(track, day, start, end) {
   const duration = end - start;
   if (duration <= 0) return;
 
-  const longGap = duration > 60;
+  const longGap = duration > LONG_GAP_MINUTES;
   const hours = Math.floor(duration / 60);
   const minutes = Math.round(duration % 60);
   const length = hours ? `${hours}h${minutes ? ` ${minutes}min` : ""}` : `${minutes}min`;
@@ -97,8 +99,9 @@ function appendGap(track, day, start, end) {
   );
 }
 
-function setTrackSegments(track, intervals, day) {
+function dailySegments(intervals) {
   let cursor = 0;
+  const segments = [];
   const sortedIntervals = [...(intervals ?? [])].sort((first, second) =>
     first.inicio.localeCompare(second.inicio),
   );
@@ -106,18 +109,36 @@ function setTrackSegments(track, intervals, day) {
   for (const interval of sortedIntervals) {
     const start = Math.max(0, Math.min(1440, timeOfDayMinutes(interval.inicio)));
     const end = Math.max(start, Math.min(1440, timeOfDayMinutes(interval.fim)));
-    appendGap(track, day, cursor, start);
-    appendSegment(
-      track,
-      "availability-segment",
-      Math.max(start, cursor),
+    if (start > cursor) segments.push({ type: "gap", start: cursor, end: start });
+    const availableStart = Math.max(start, cursor);
+    segments.push({
+      type: "available",
+      start: availableStart,
       end,
-      `Dia ${day}: disponível das ${interval.inicio.slice(11)} às ${interval.fim.slice(11)}`,
-    );
+      interval,
+    });
     cursor = Math.max(cursor, end);
   }
 
-  appendGap(track, day, cursor, 1440);
+  if (cursor < 1440) segments.push({ type: "gap", start: cursor, end: 1440 });
+  return segments;
+}
+
+function setTrackSegments(track, intervals, day) {
+  for (const segment of dailySegments(intervals)) {
+    if (segment.type === "gap") {
+      appendGap(track, day, segment.start, segment.end);
+      continue;
+    }
+
+    appendSegment(
+      track,
+      "availability-segment",
+      segment.start,
+      segment.end,
+      `Dia ${day}: disponível das ${segment.interval.inicio.slice(11)} às ${segment.interval.fim.slice(11)}`,
+    );
+  }
 }
 
 function renderDays(month, data) {
@@ -154,6 +175,71 @@ function renderDays(month, data) {
   }
 
   daysList.replaceChildren(fragment);
+}
+
+function formatTime(minutes) {
+  const roundedMinutes = Math.round(minutes);
+  const hours = Math.floor(roundedMinutes / 60);
+  const remainingMinutes = roundedMinutes % 60;
+  return `${String(hours).padStart(2, "0")}:${String(remainingMinutes).padStart(2, "0")}`;
+}
+
+function createTextReport() {
+  const month = monthSelect.value;
+  const [year, monthNumber] = month.split("-").map(Number);
+  const numberOfDays = new Date(year, monthNumber, 0).getDate();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const lines = [
+    `Relatório de indisponibilidades — ${monthLabelFor(month)}`,
+    `Regra: pausas acima de ${LONG_GAP_MINUTES} minutos`,
+    "",
+  ];
+
+  for (const [name, data] of radars) {
+    lines.push(`Radar - ${name}`, "Indisponível:");
+    let hasUnavailablePeriod = false;
+
+    for (let day = 1; day <= numberOfDays; day += 1) {
+      const date = new Date(year, monthNumber - 1, day);
+      if (date > today) continue;
+
+      const dayNumber = String(day).padStart(2, "0");
+      for (const segment of dailySegments(data[dayNumber])) {
+        if (
+          segment.type !== "gap" ||
+          segment.end - segment.start <= LONG_GAP_MINUTES
+        ) {
+          continue;
+        }
+
+        lines.push(
+          `Dia ${dayNumber} das ${formatTime(segment.start)} às ${formatTime(segment.end)}`,
+        );
+        hasUnavailablePeriod = true;
+      }
+    }
+
+    if (!hasUnavailablePeriod) {
+      lines.push("Nenhum período indisponível acima de 1 hora.");
+    }
+    lines.push("");
+  }
+
+  return lines.join("\n");
+}
+
+function downloadTextReport() {
+  const report = createTextReport();
+  const blob = new Blob([`\uFEFF${report}`], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `relatorio-indisponibilidades-${monthSelect.value}.txt`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function renderSlide() {
@@ -242,6 +328,7 @@ yearSelect.addEventListener("change", () => {
 monthSelect.addEventListener("change", loadSelectedMonth);
 previousButton.addEventListener("click", () => moveSlide(-1));
 nextButton.addEventListener("click", () => moveSlide(1));
+downloadReportButton.addEventListener("click", downloadTextReport);
 radarSearch.addEventListener("input", () => {
   const search = radarSearch.value.trim().toLocaleLowerCase("pt-BR");
   const match = radars.findIndex(
