@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#081310">
+    <title>Atalaia — disponibilidade dos radares</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="masthead">
+        <a class="wordmark" href="./" aria-label="Atalaia, início">ATALAIA<span>.</span></a>
+        <label class="radar-search">
+          <span class="sr-only">Pesquisar radar</span>
+          <input id="radar-search" type="search" list="radar-options" placeholder="Buscar radar" autocomplete="off">
+          <datalist id="radar-options"></datalist>
+        </label>
+        <div class="date-picker" aria-label="Período">
+          <label class="select-wrap">
+            <span class="sr-only">Ano</span>
+            <select id="year-select" aria-label="Ano" disabled></select>
+            <span class="select-chevron" aria-hidden="true"></span>
+          </label>
+          <label class="select-wrap month-select">
+            <span class="sr-only">Mês</span>
+            <select id="month-select" aria-label="Mês" disabled></select>
+            <span class="select-chevron" aria-hidden="true"></span>
+          </label>
+        </div>
+      </header>
+
+      <main class="stage">
+        <section class="slideshow" aria-label="Disponibilidade dos radares">
+          <p id="status" class="status" role="status">Carregando disponibilidades...</p>
+          <article id="slide" class="slide" aria-live="polite" hidden>
+            <div class="slide-heading">
+              <div>
+                <p class="eyebrow">COBERTURA DE DISPONIBILIDADE</p>
+                <h1 id="radar-name"></h1>
+              </div>
+              <span id="month-label" class="month-label"></span>
+            </div>
+
+            <div class="chart">
+              <div class="time-axis" aria-hidden="true">
+                <span class="axis-spacer"></span>
+                <div class="axis-hours">
+                  <span>00h</span>
+                  <span>06h</span>
+                  <span>12h</span>
+                  <span>18h</span>
+                  <span>24h</span>
+                </div>
+              </div>
+              <ol id="days" class="days" aria-label="Disponibilidade por dia"></ol>
+            </div>
+
+            <footer class="slide-footer">
+              <div class="legend" aria-label="Legenda">
+                <span><i class="legend-swatch available"></i>Disponível</span>
+                <span><i class="legend-swatch short-gap"></i>Pausa até 1h</span>
+                <span><i class="legend-swatch long-gap"></i>Pausa acima de 1h</span>
+              </div>
+              <nav class="slide-navigation" aria-label="Navegação dos radares">
+                <button id="previous" class="nav-button" type="button" aria-label="Radar anterior">
+                  <span aria-hidden="true">←</span>
+                </button>
+                <span id="slide-count" class="slide-count"></span>
+                <button id="next" class="nav-button" type="button" aria-label="Próximo radar">
+                  <span aria-hidden="true">→</span>
+                </button>
+              </nav>
+            </footer>
+          </article>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
