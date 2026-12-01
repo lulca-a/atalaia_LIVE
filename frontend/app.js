@@ -53,18 +53,20 @@ async function getJson(url) {
 }
 
 function updateMonthOptions(selectedMonth) {
-  const monthsForYear = availableMonths.filter(
-    (month) => month.slice(0, 4) === yearSelect.value,
-  );
   monthSelect.replaceChildren(
-    ...monthsForYear.map((month) => {
+    ...monthNames.map((name, index) => {
+      const month = `${yearSelect.value}-${String(index + 1).padStart(2, "0")}`;
       const option = document.createElement("option");
       option.value = month;
-      option.textContent = monthNames[Number(month.slice(5, 7)) - 1];
+      option.textContent = name;
       return option;
     }),
   );
-  monthSelect.value = selectedMonth ?? monthsForYear[monthsForYear.length - 1];
+  const mostRecentAvailableMonth = availableMonths
+    .filter((month) => month.slice(0, 4) === yearSelect.value)
+    .at(-1);
+  monthSelect.value =
+    selectedMonth ?? mostRecentAvailableMonth ?? `${yearSelect.value}-01`;
 }
 
 function timeOfDayMinutes(timestamp) {
@@ -260,6 +262,15 @@ function renderSlide() {
 
 async function loadSelectedMonth() {
   const month = monthSelect.value;
+  if (!availableMonths.includes(month)) {
+    radars = [];
+    activeRadar = 0;
+    radarSearch.value = "";
+    radarOptions.replaceChildren();
+    setStatus(`Nenhum dado disponível para ${monthLabelFor(month)}.`);
+    return;
+  }
+
   setStatus("Carregando disponibilidades...");
   try {
     const monthlyFile = await getJson(`./banco/${encodeURIComponent(month)}.json`);
@@ -300,7 +311,15 @@ async function initialize() {
       return;
     }
 
-    const years = [...new Set(availableMonths.map((month) => month.slice(0, 4)))];
+    const firstYear = Number(availableMonths[0].slice(0, 4));
+    const lastAvailableYear = Number(
+      availableMonths[availableMonths.length - 1].slice(0, 4),
+    );
+    const lastYear = Math.max(2030, lastAvailableYear);
+    const years = Array.from(
+      { length: lastYear - firstYear + 1 },
+      (_, index) => String(firstYear + index),
+    );
     yearSelect.replaceChildren(
       ...years.map((year) => {
         const option = document.createElement("option");
