@@ -1,7 +1,5 @@
 # Atalaia: Monitorador de radares meteorológicos
 
-## Em devensolvimento incial
-
 ## Frontend de disponibilidades
 
 O frontend apresenta um slide por radar, com os períodos disponíveis em cada
