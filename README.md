@@ -1,41 +1,68 @@
-# Atalaia: Monitorador de radares meteorológicos
+# Atalaia
 
-## Em devensolvimento incial
+Aplicação para acompanhar e consultar os períodos de disponibilidade dos
+radares meteorológicos da REDEMET.
 
-## Frontend de disponibilidades
+## Funcionalidades
 
-O frontend apresenta um slide por radar, com os períodos disponíveis em cada
-dia do mês. As faixas verdes indicam intervalos disponíveis; lacunas de até
-uma hora aparecem em amarelo e lacunas maiores, em vermelho.
+- Visualização dos períodos por radar, dia, mês e ano.
+- Busca e navegação entre radares.
+- Identificação visual das pausas: até 1 hora em amarelo e acima de 1 hora em
+  vermelho.
+- Exportação de um relatório `.txt` com as pausas superiores a 1 hora para
+  todos os radares do mês selecionado.
+- Atualização automática dos dados e publicação do site no GitHub Pages.
 
-Para iniciar a aplicação, execute na raiz do repositório:
+Os períodos são calculados a partir dos horários de imagens recebidos da API.
+Uma pausa de até 1 hora é agrupada ao período de disponibilidade; uma pausa
+maior que 1 hora encerra o período.
+
+## Executar localmente
+
+Requer Python. Na raiz do repositório, inicie o servidor local:
 
 ```powershell
 python frontend\serve.py
 ```
 
-Depois, abra `http://127.0.0.1:8000`. Os seletores de ano e mês são preenchidos
-automaticamente a partir dos arquivos mensais existentes em `banco/`.
+Abra <http://127.0.0.1:8000> no navegador. O servidor local entrega o frontend
+e os arquivos de dados de `banco/`; ele não consulta a API.
 
-## GitHub Pages
+## Dados
 
-O site é estático: o workflow `.github/workflows/deploy-pages.yml` publica os
-arquivos do frontend e os JSONs mensais, gerando também o índice de meses. Ele
-executa quando há mudanças no frontend ou nos dados e após a atualização diária
-dos radares. Para ativar a publicação, selecione **Settings > Pages > Build and
-deployment > Source > GitHub Actions** no repositório.
+Os dados são armazenados em arquivos JSON mensais no diretório `banco/`, por
+exemplo, `banco/2026-12.json`. O frontend lê esses arquivos para montar as
+visualizações e gerar o relatório de texto.
 
-Como o Pages não executa Python no servidor, `frontend\serve.py` serve apenas
-para desenvolvimento local. Os arquivos publicados em `banco/` são públicos.
+## Workflows do GitHub Actions
 
-## Recuperação manual dos dados do mês
+| Workflow | Execução | O que faz |
+| --- | --- | --- |
+| **Atualizar disponibilidades dos radares** | Diariamente às 12:17 UTC (09:17 em Brasília) ou manualmente | Consulta os dados do dia anterior e atualiza os JSONs mensais. |
+| **Recuperar disponibilidades do mês** | Manualmente | Reconsulta os horários programados do mês atual até o momento da execução. |
+| **Revisão mensal das disponibilidades** | No dia 1 de cada mês, às 12:17 UTC (09:17 em Brasília), ou manualmente | Reconsulta o mês anterior completo e atualiza seu JSON. |
+| **Publicar frontend no GitHub Pages** | Após mudanças relevantes ou a conclusão bem-sucedida de uma consulta | Prepara os arquivos estáticos e publica o site. |
 
-Se a atualização diária não for executada, abra **Actions > Recuperar
-disponibilidades do mês > Run workflow**. O workflow reconsulta os horários
-programados desde o primeiro dia do mês até o momento atual em UTC, atualiza o
-JSON mensal e publica os dados no Pages. Ele requer o secret `API_KEY_1`.
+Para executar um workflow manual, abra **Actions**, selecione o workflow e
+clique em **Run workflow**. Os workflows que consultam a API precisam do secret
+`API_KEY_1` configurado no repositório. As atualizações usam o token do Actions
+para gravar os JSONs na branch `main`.
 
-No primeiro dia de cada mês, o workflow **Revisão mensal das disponibilidades**
-reconsulta todos os horários programados do mês anterior, atualiza o JSON
-correspondente e publica os dados no Pages. Também pode ser executado
-manualmente pela aba **Actions**.
+Os workflows de consulta compartilham um grupo de concorrência para evitar
+gravações simultâneas nos mesmos dados.
+
+## Publicação no GitHub Pages
+
+O frontend é estático e não requer um servidor Python em produção. Para
+habilitar a publicação, abra **Settings > Pages > Build and deployment** e
+selecione **GitHub Actions** como fonte. O workflow de publicação envia o
+frontend e os arquivos mensais de `banco/`.
+
+## Estrutura do repositório
+
+```text
+.github/workflows/   Workflows de consulta, recuperação e publicação
+banco/               Dados mensais em JSON
+consulta/            Consulta à API e processamento dos dados
+frontend/            Site estático e servidor para desenvolvimento local
+```
