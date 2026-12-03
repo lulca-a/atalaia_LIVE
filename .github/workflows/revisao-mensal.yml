@@ -1,0 +1,47 @@
+name: Revisão mensal das disponibilidades
+
+on:
+  schedule:
+    - cron: "17 12 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atalaia-radar-data
+  cancel-in-progress: false
+
+jobs:
+  revisar-mes-anterior:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: python -m pip install requests python-dotenv
+
+      - name: Reconsultar o mês anterior completo
+        env:
+          API_KEY_1: ${{ secrets.API_KEY_1 }}
+        run: python consulta/recuperar_mes.py --mes-anterior
+
+      - name: Salvar os dados atualizados
+        run: |
+          git add -A banco/
+          if git diff --cached --quiet; then
+            echo "Os dados do mês anterior já estavam atualizados."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Revisar disponibilidades do mês anterior"
+            git push origin HEAD:main
+          fi

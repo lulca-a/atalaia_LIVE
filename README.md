@@ -34,3 +34,8 @@ Se a atualização diária não for executada, abra **Actions > Recuperar
 disponibilidades do mês > Run workflow**. O workflow reconsulta os horários
 programados desde o primeiro dia do mês até o momento atual em UTC, atualiza o
 JSON mensal e publica os dados no Pages. Ele requer o secret `API_KEY_1`.
+
+No primeiro dia de cada mês, o workflow **Revisão mensal das disponibilidades**
+reconsulta todos os horários programados do mês anterior, atualiza o JSON
+correspondente e publica os dados no Pages. Também pode ser executado
+manualmente pela aba **Actions**.

@@ -12,6 +12,7 @@ on:
     workflows:
       - Atualizar disponibilidades dos radares
       - Recuperar disponibilidades do mês
+      - Revisão mensal das disponibilidades
     types:
       - completed
     branches:
