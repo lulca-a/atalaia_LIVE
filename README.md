@@ -27,3 +27,10 @@ deployment > Source > GitHub Actions** no repositório.
 
 Como o Pages não executa Python no servidor, `frontend\serve.py` serve apenas
 para desenvolvimento local. Os arquivos publicados em `banco/` são públicos.
+
+## Recuperação manual dos dados do mês
+
+Se a atualização diária não for executada, abra **Actions > Recuperar
+disponibilidades do mês > Run workflow**. O workflow reconsulta os horários
+programados desde o primeiro dia do mês até o momento atual em UTC, atualiza o
+JSON mensal e publica os dados no Pages. Ele requer o secret `API_KEY_1`.

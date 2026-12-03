@@ -11,6 +11,7 @@ on:
   workflow_run:
     workflows:
       - Atualizar disponibilidades dos radares
+      - Recuperar disponibilidades do mês
     types:
       - completed
     branches:
