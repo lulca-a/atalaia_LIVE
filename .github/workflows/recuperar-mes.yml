@@ -6,6 +6,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: atalaia-radar-data
+  cancel-in-progress: false
+
 jobs:
   recuperar-disponibilidades:
     runs-on: ubuntu-latest

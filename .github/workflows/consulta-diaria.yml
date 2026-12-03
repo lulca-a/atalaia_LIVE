@@ -8,12 +8,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: atalaia-radar-data
+  cancel-in-progress: false
+
 jobs:
   atualizar-disponibilidades:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Configurar Python
         uses: actions/setup-python@v6
