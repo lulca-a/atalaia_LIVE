@@ -1,25 +1,14 @@
-# Atalaia
+# Atalaia: Monitorador de radares meteorológicos
 
-Aplicação para acompanhar e consultar os períodos de disponibilidade dos
-radares meteorológicos da REDEMET.
+## Em devensolvimento incial
 
-## Funcionalidades
+## Frontend de disponibilidades
 
-- Visualização dos períodos por radar, dia, mês e ano.
-- Busca e navegação entre radares.
-- Identificação visual das pausas: até 1 hora em amarelo e acima de 1 hora em
-  vermelho.
-- Exportação de um relatório `.txt` com as pausas superiores a 1 hora para
-  todos os radares do mês selecionado.
-- Atualização automática dos dados e publicação do site no GitHub Pages.
+O frontend apresenta um slide por radar, com os períodos disponíveis em cada
+dia do mês. As faixas verdes indicam intervalos disponíveis; lacunas de até
+uma hora aparecem em amarelo e lacunas maiores, em vermelho.
 
-Os períodos são calculados a partir dos horários de imagens recebidos da API.
-Uma pausa de até 1 hora é agrupada ao período de disponibilidade; uma pausa
-maior que 1 hora encerra o período.
-
-## Executar localmente
-
-Requer Python. Na raiz do repositório, inicie o servidor local:
+Para iniciar a aplicação, execute na raiz do repositório:
 
 ```powershell
 python frontend\serve.py
